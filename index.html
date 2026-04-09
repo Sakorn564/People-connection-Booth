@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎰 People Connection Booth</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 720px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .wd-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50px;
+            padding: 6px 18px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .wd-dot {
+            width: 8px; height: 8px;
+            background: #00d4ff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00d4ff;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .main-title {
+            font-size: 13px;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .booth-title {
+            font-size: 44px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .booth-title .people {
+            background: linear-gradient(90deg, #00d4ff, #7b61ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(0,212,255,0.4));
+        }
+
+        .booth-title .connection {
+            background: linear-gradient(90deg, #ff6b9d, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255,107,157,0.4));
+        }
+
+        .booth-title .booth {
+            background: linear-gradient(90deg, #ffd700, #ff9900);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.4));
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 auto 24px;
+            max-width: 400px;
+        }
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+        .divider-icon { font-size: 18px; }
+
+        /* ===== PRIZE CARDS ===== */
+        .prize-board {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .prize-card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 22px;
+            padding: 20px 22px;
+            backdrop-filter: blur(12px);
+            flex: 1;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prize-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .prize-card.coupon::before { background: linear-gradient(90deg, #00d4ff, #7b61ff); }
+        .prize-card.snack::before  { background: linear-gradient(90deg, #ff6b9d, #ffd700); }
+        .prize-card.total::before  { background: linear-gradient(90deg, #ffd700, #ff9900); }
+
+        .prize-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .prize-icon { font-size: 34px; margin-bottom: 8px; }
+        .prize-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: rgba(255,255,255,0.7); }
+        .prize-count { font-size: 36px; font-weight: 900; line-height: 1; }
+        .prize-card.coupon .prize-count { color: #00d4ff; text-shadow: 0 0 15px rgba(0,212,255,0.4); }
+        .prize-card.snack  .prize-count { color: #ff6b9d; text-shadow: 0 0 15px rgba(255,107,157,0.4); }
+        .prize-card.total  .prize-count { color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.4); }
+        .prize-label { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 4px; }
+
+        /* ===== SLOT MACHINE ===== */
+        .slot-machine {
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 28px;
+            padding: 28px 28px 32px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4),
+                        inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        /* Progress */
+        .progress-section { margin-bottom: 22px; }
+
+        .prog-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .prog-icon { font-size: 16px; min-width: 22px; }
+        .prog-label { font-size: 12px; color: rgba(255,255,255,0.5); min-width: 40px; text-align: left; }
+        .prog-bar-wrap { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+        .prog-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+        .prog-fill.c { background: linear-gradient(90deg, #00d4ff, #7b61ff); }
+        .prog-fill.s { background: linear-gradient(90deg, #ff6b9d, #ffd700); }
+        .prog-num { font-size: 12px; color: rgba(255,255,255,0.5); min-width: 50px; text-align: right; }
+
+        /* Display */
+        .slot-display {
+            background: rgba(0,0,0,0.35);
+            border: 1.5px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 32px 20px;
+            margin-bottom: 22px;
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-display::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+            animation: shimmer 4s infinite;
+        }
+
+        @keyframes shimmer {
+            0%   { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        .slot-emoji {
+            font-size: 72px;
+            margin-bottom: 14px;
+            display: block;
+            transition: transform 0.3s;
+        }
+
+        .slot-emoji.spinning {
+            animation: bounce 0.15s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1) rotate(-5deg); }
+            to   { transform: scale(1.15) rotate(5deg); }
+        }
+
+        .slot-result-text {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .slot-result-text.win-coupon { color: #00d4ff; text-shadow: 0 0 25px rgba(0,212,255,0.7); }
+        .slot-result-text.win-snack  { color: #ff6b9d; text-shadow: 0 0 25px rgba(255,107,157,0.7); }
+        .slot-result-text.no-win     { color: #888; }
+        .slot-result-text.idle       { color: rgba(255,255,255,0.25); font-size: 17px; font-weight: 400; letter-spacing: 2px; }
+
+        .slot-sub-text {
+            font-size: 13px;
+            color: rgba(255,255,255,0.45);
+            margin-top: 8px;
+        }
+
+        /* Spin Button */
+        .spin-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #7b61ff 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 18px 65px;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 35px rgba(0,212,255,0.35),
+                        0 0 0 0 rgba(0,212,255,0.4);
+            transition: all 0.3s;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spin-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .spin-btn:hover::after { width: 400px; height: 400px; }
+
+        .spin-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 15px 45px rgba(0,212,255,0.5),
+                        0 0 0 4px rgba(0,212,255,0.15);
+        }
+
+        .spin-btn:disabled {
+            background: linear-gradient(135deg, #444, #333);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .spin-btn.empty {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            box-shadow: 0 10px 30px rgba(255,68,68,0.3);
+        }
+
+        /* ===== HISTORY ===== */
+        .history-wrap {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 20px;
+            max-height: 230px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .history-title {
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .history-stats {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+        }
+
+        .hstat { color: rgba(255,255,255,0.4); }
+        .hstat span { font-weight: 700; }
+        .hstat.c span { color: #00d4ff; }
+        .hstat.s span { color: #ff6b9d; }
+
+        .history-list { list-style: none; }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .history-item.coupon-item { background: rgba(0,212,255,0.08); border-left: 3px solid #00d4ff; }
+        .history-item.snack-item  { background: rgba(255,107,157,0.08); border-left: 3px solid #ff6b9d; }
+
+        .h-num  { color: rgba(255,255,255,0.25); min-width: 26px; font-size: 11px; }
+        .h-name { flex: 1; font-weight: 700; }
+        .history-item.coupon-item .h-name { color: #00d4ff; }
+        .history-item.snack-item  .h-name { color: #ff6b9d; }
+        .h-time { color: rgba(255,255,255,0.25); font-size: 11px; }
+
+        .empty-history { text-align: center; color: rgba(255,255,255,0.18); font-size: 13px; padding: 22px 0; }
+
+        /* Reset */
+        .reset-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 25px;
+            padding: 9px 28px;
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            font-size: 12px;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            border-color: rgba(255,255,255,0.4);
+            color: rgba(255,255,255,0.8);
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* Confetti */
+        .confetti-wrap {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .cp {
+            position: absolute;
+            opacity: 0;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(800deg); opacity: 0; }
+        }
+
+        /* Scrollbar */
+        .history-wrap::-webkit-scrollbar { width: 3px; }
+        .history-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+        /* Mobile */
+        @media (max-width: 500px) {
+            .booth-title { font-size: 30px; }
+            .prize-board { flex-direction: column; }
+            .slot-emoji  { font-size: 55px; }
+            .slot-result-text { font-size: 20px; }
+            .spin-btn { padding: 16px 40px; font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="confetti-wrap" id="confetti"></div>
+
+<div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="wd-badge">
+            <div class="wd-dot"></div>
+            Western Digital &nbsp;·&nbsp; HR People Team
+        </div>
+        <div class="main-title">✨ ยินดีต้อนรับสู่</div>
+        <div class="booth-title">
+            <span class="people">People</span>
+            <span class="connection"> Connection</span>
+            <br>
+            <span class="booth">Booth 🎪</span>
+        </div>
+        <div class="subtitle">🎁 ลุ้นรับของรางวัลสุดพิเศษจากเรา!</div>
+    </div>
+
+    <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-icon">🌟</div>
+        <div class="divider-line"></div>
+    </div>
+
+    <!-- ===== PRIZE BOARD ===== -->
+    <div class="prize-board">
+        <div class="prize-card coupon">
+            <div class="prize-icon">🎫</div>
+            <div class="prize-name">คูปอง</div>
+            <div class="prize-count" id="coupon-count">50</div>
+            <div class="prize-label">เหลืออยู่</div>
+        </div>
+        <div class="prize-card snack">
+            <div class="prize-icon">🍬</div>
+            <div class="prize-name">ขนม</div>
+            <div class="prize-count" id="snack-count">100</div>
+            <div class="prize-label">เหลืออยู่</div>
+        </div>
+        <div class="prize-card total">
+            <div class="prize-icon">🎯</div>
+            <div class="prize-name">สุ่มแล้ว</div>
+            <div class="prize-count" id="spin-count">0</div>
+            <div class="prize-label">ครั้ง</div>
+        </div>
+    </div>
+
+    <!-- ===== SLOT MACHINE ===== -->
+    <div class="slot-machine">
+
+        <!-- Progress Bars -->
+        <div class="progress-section">
+            <div class="prog-row">
+                <div class="prog-icon">🎫</div>
+                <div class="prog-label">คูปอง</div>
+                <div class="prog-bar-wrap">
+                    <div class="prog-fill c" id="coupon-bar" style="width:100%"></div>
+                </div>
+                <div class="prog-num" id="coupon-prog-text">50 / 50</div>
+            </div>
+            <div class="prog-row">
+                <div class="prog-icon">🍬</div>
+                <div class="prog-label">ขนม</div>
+                <div class="prog-bar-wrap">
+                    <div class="prog-fill s" id="snack-bar" style="width:100%"></div>
+                </div>
+                <div class="prog-num" id="snack-prog-text">100 / 100</div>
+            </div>
+        </div>
+
+        <!-- Display -->
+        <div class="slot-display">
+            <span class="slot-emoji" id="slot-emoji">🎁</span>
+            <div class="slot-result-text idle" id="result-text">กดปุ่มเพื่อสุ่มรางวัล</div>
+            <div class="slot-sub-text" id="result-sub"></div>
+        </div>
+
+        <!-- Spin Button -->
+        <button class="spin-btn" id="spin-btn" onclick="spin()">
+            🎰 &nbsp;สุ่มเลย!
+        </button>
+
+    </div>
+
+    <!-- ===== HISTORY ===== -->
+    <div class="history-wrap">
+        <div class="history-header">
+            <div class="history-title">📋 ประวัติการสุ่ม</div>
+            <div class="history-stats">
+                <div class="hstat c">🎫 <span id="coupon-won">0</span></div>
+                <div class="hstat s">🍬 <span id="snack-won">0</span></div>
+            </div>
+        </div>
+        <ul class="history-list" id="history-list">
+            <li class="empty-history">ยังไม่มีการสุ่ม... กดปุ่มด้านบนเพื่อเริ่มต้น 🎲</li>
+        </ul>
+    </div>
+
+    <button class="reset-btn" onclick="confirmReset()">🔄 รีเซ็ตของรางวัลใหม่</button>
+
+</div>
+
+<script>
+    // ========== CONFIG ==========
+    const INIT = { coupon: 50, snack: 100 };
+    let state  = { coupon: 50, snack: 100, spins: 0, couponWon: 0, snackWon: 0, history: [] };
+    let isSpinning = false;
+
+    // ========== PARTICLES ==========
+    function createParticles() {
+        const wrap = document.getElementById('particles');
+        for (let i = 0; i < 35; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 4 + 2;
+            p.style.cssText = `
+                left: ${Math.random()*100}%;
+                width: ${size}px; height: ${size}px;
+                animation-duration: ${Math.random()*15+10}s;
+                animation-delay: ${Math.random()*15}s;
+            `;
+            wrap.appendChild(p);
+        }
+    }
+
+    // ========== CONFETTI ==========
+    function launchConfetti(c1, c2) {
+        const wrap = document.getElementById('confetti');
+        wrap.innerHTML = '';
+        const colors = [c1, c2, '#ffd700', '#ffffff', '#ff9900', '#7b61ff'];
+        for (let i = 0; i < 100; i++) {
+            const el = document.createElement('div');
+            el.className = 'cp';
+            const size = Math.random() * 10 + 6;
+            el.style.cssText = `
+                left: ${Math.random()*100}%;
+                top: -20px;
+                width: ${size}px;
+                height: ${size * (Math.random()>0.5 ? 1 : 1.6)}px;
+                background: ${colors[Math.floor(Math.random()*colors.length)]};
+                border-radius: ${Math.random()>0.5 ? '50%' : '2px'};
+                animation-delay: ${Math.random()*0.6}s;
+                animation-duration: ${Math.random()*1.2+1}s;
+            `;
+            wrap.appendChild(el);
+        }
+        setTimeout(() => wrap.innerHTML = '', 3000);
+    }
+
+    // ========== SPIN ==========
+    function spin() {
+        if (isSpinning) return;
+        if (state.coupon === 0 && state.snack === 0) return;
+
+        isSpinning = true;
+        const btn    = document.getElementById('spin-btn');
+        const emoji  = document.getElementById('slot-emoji');
+        const resEl  = document.getElementById('result-text');
+        const subEl  = document.getElementById('result-sub');
+
+        btn.disabled = true;
+        emoji.className = 'slot-emoji spinning';
+        resEl.className = 'slot-result-text idle';
+        resEl.textContent = '🎲 กำลังสุ่ม...';
+        subEl.textContent = '';
+
+        const spinEmojis = ['🎁','🎫','🍬','🎰','⭐','🎊','🎉','💫','✨','🎈','🎀','🏆'];
+        let t = 0;
+        const iv = setInterval(() => {
+            emoji.textContent = spinEmojis[t++ % spinEmojis.length];
+        }, 80);
+
+        setTimeout(() => {
+            clearInterval(iv);
+            emoji.className = 'slot-emoji';
+
+            // Pool-based random
+            const pool = [];
+            for (let i = 0; i < state.coupon; i++) pool.push('coupon');
+            for (let i = 0; i < state.snack;  i++) pool.push('snack');
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+
+            state.spins++;
+            const now = new Date();
+            const t   = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+            if (pick === 'coupon') {
+                state.coupon--;
+                state.couponWon++;
+                emoji.textContent = '🎫';
+                resEl.className   = 'slot-result-text win-coupon';
+                resEl.textContent = '🎉 ยินดีด้วย! ได้รับคูปอง';
+                subEl.textContent = `คูปองเหลือ ${state.coupon} ใบ`;
+                launchConfetti('#00d4ff', '#7b61ff');
+                addHistory('coupon', '🎫 คูปอง', t);
+            } else {
+                state.snack--;
+                state.snackWon++;
+                emoji.textContent = '🍬';
+                resEl.className   = 'slot-result-text win-snack';
+                resEl.textContent = '🎊 ยินดีด้วย! ได้รับขนม';
+                subEl.textContent = `ขนมเหลือ ${state.snack} ชิ้น`;
+                launchConfetti('#ff6b9d', '#ffd700');
+                addHistory('snack', '🍬 ขนม', t);
+            }
+
+            updateUI();
+            isSpinning = false;
+            btn.disabled = false;
+
+            if (state.coupon === 0 && state.snack === 0) {
+                btn.innerHTML  = '🎊 ของรางวัลหมดแล้ว!';
+                btn.className  = 'spin-btn empty';
+                btn.disabled   = true;
+                resEl.textContent = '🎊 ของรางวัลหมดทุกรายการแล้ว!';
+                subEl.textContent = 'ขอบคุณทุกคนที่ร่วมกิจกรรม People Connection Booth 🙏';
+            }
+
+        }, 2000);
+    }
+
+    // ========== UI UPDATE ==========
+    function updateUI() {
+        document.getElementById('coupon-count').textContent     = state.coupon;
+        document.getElementById('snack-count').textContent      = state.snack;
+        document.getElementById('spin-count').textContent       = state.spins;
+        document.getElementById('coupon-won').textContent       = state.couponWon;
+        document.getElementById('snack-won').textContent        = state.snackWon;
+        document.getElementById('coupon-bar').style.width       = (state.coupon / INIT.coupon * 100) + '%';
+        document.getElementById('snack-bar').style.width        = (state.snack  / INIT.snack  * 100) + '%';
+        document.getElementById('coupon-prog-text').textContent = `${state.coupon} / ${INIT.coupon}`;
+        document.getElementById('snack-prog-text').textContent  = `${state.snack}  / ${INIT.snack}`;
+    }
+
+    // ========== HISTORY ==========
+    function addHistory(type, name, time) {
+        state.history.unshift({ type, name, time, num: state.spins });
+        const list = document.getElementById('history-list');
+        if (state.history.length === 1) list.innerHTML = '';
+
+        const li = document.createElement('li');
+        li.className = `history-item ${type === 'coupon' ? 'coupon-item' : 'snack-item'}`;
+        li.innerHTML = `
+            <span class="h-num">#${state.spins}</span>
+            <span class="h-name">${name}</span>
+            <span class="h-time">${time}</span>
+        `;
+        list.insertBefore(li, list.firstChild);
+    }
+
+    // ========== RESET ==========
+    function confirmReset() {
+        if (confirm('⚠️ รีเซ็ตของรางวัลใหม่?\n\n🎫 คูปอง 50 ใบ\n🍬 ขนม 100 ชิ้น\n\nประวัติทั้งหมดจะถูกลบ')) {
+            state = { coupon: 50, snack: 100, spins: 0, couponWon: 0, snackWon: 0, history: [] };
+            document.getElementById('history-list').innerHTML =
+                '<li class="empty-history">ยังไม่มีการสุ่ม... กดปุ่มด้านบนเพื่อเริ่มต้น 🎲</li>';
+            document.getElementById('slot-emoji').textContent  = '🎁';
+            document.getElementById('result-text').className   = 'slot-result-text idle';
+            document.getElementById('result-text').textContent = 'กดปุ่มเพื่อสุ่มรางวัล';
+            document.getElementById('result-sub').textContent  = '';
+            const btn = document.getElementById('spin-btn');
+            btn.innerHTML = '🎰 &nbsp;สุ่มเลย!';
+            btn.className = 'spin-btn';
+            btn.disabled  = false;
+            updateUI();
+        }
+    }
+
+    // ========== INIT ==========
+    createParticles();
+    updateUI();
+</script>
+</body>
+</html>
